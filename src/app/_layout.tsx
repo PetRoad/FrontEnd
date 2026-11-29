@@ -11,6 +11,8 @@ import { useStackOptions } from "@/hooks/useTheme";
 import { restore } from "@/services/auth";
 import { useUserStore } from "@/stores/userStore";
 import { ConfirmHost } from "@/utils/confirm";
+import { ToastHost } from "@/utils/toast";
+import "@/services/outbox"; // 로그인되면 남은 저장·공유를 이어서 보낸다. 자동 로그인(restore)보다 먼저 불러와야 한다
 import "@/services/updates"; // 새 업데이트를 확인해 바로 적용
 
 SplashScreen.preventAutoHideAsync();
@@ -70,6 +72,7 @@ export default function RootLayout() {
           </Stack.Protected>
         </Stack>
         <ConfirmHost />
+        <ToastHost />
       </QueryProvider>
     </GestureHandlerRootView>
   );

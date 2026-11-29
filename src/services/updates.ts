@@ -1,16 +1,17 @@
 import { AppState } from "react-native";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
+import { sending } from "@/services/outbox";
 import { useWalkStore } from "@/stores/walkStore";
 
 // EAS 업데이트를 바로 적용한다. 기본 동작은 켤 때 받아 두고 그다음에 켤 때 적용이라 두 번 껐다 켜야 했다.
 // 앱을 켤 때와 백그라운드에서 돌아올 때마다 확인하고, 새 업데이트가 있으면 받아서 바로 다시 불러온다.
-// 산책 중이거나 저장 전 결과가 남아 있으면 다시 부르지 않는다(기록이 메모리에만 있다). 받아 둔 것은 산책을 마친 뒤 다음에 앞으로 나올 때 적용된다
+// 산책 중이거나 저장 전 결과가 남아 있거나 저장·공유를 보내는 중이면 다시 부르지 않는다(기록이 메모리에만 있다). 받아 둔 것은 산책을 마친 뒤 다음에 앞으로 나올 때 적용된다
 async function apply() {
   try {
     if (!(await Updates.checkForUpdateAsync()).isAvailable) return;
     await Updates.fetchUpdateAsync();
-    if (!useWalkStore.getState().current) await Updates.reloadAsync();
+    if (!useWalkStore.getState().current && !sending()) await Updates.reloadAsync();
   } catch {
     // 연결이 없거나 서버 오류면 다음에 앞으로 나올 때 다시 확인한다
   }

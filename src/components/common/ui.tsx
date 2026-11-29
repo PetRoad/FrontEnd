@@ -2,6 +2,7 @@ import { Children, isValidElement, useEffect, useState, type ReactElement, type 
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import {
   ActivityIndicator,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -584,7 +585,26 @@ export function Empty({ icon, title, body }: { icon: IconName; title: string; bo
   );
 }
 
+// 저장·공유를 보내는 동안 화면을 덮는다. 끝날 때까지 뒤로가기와 다른 버튼을 막는다
+export function Sending({ label }: { label?: string }) {
+  const c = useTheme();
+  return (
+    <Modal visible={!!label} transparent animationType="fade" onRequestClose={() => {}}>
+      <View style={[s.sending, { backgroundColor: c.scrim }]}>
+        <View accessibilityViewIsModal style={[s.sendingCard, { backgroundColor: c.surface }, shadow.float]}>
+          <ActivityIndicator color={c.textPrimary} />
+          <T v="bodyMain" center>
+            {label}
+          </T>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
 const s = StyleSheet.create({
+  sending: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: space.huge },
+  sendingCard: { minWidth: 200, alignItems: "center", gap: space.lg, borderRadius: radius.cardLg, padding: space.xxl },
   btn: { borderRadius: radius.button, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, paddingHorizontal: space.xl },
   plateGlass: { minHeight: 56, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, paddingHorizontal: space.xl },
   // 한 줄 입력칸에 lineHeight를 주면 iOS에서 글자가 위아래로 밀려 크기·자간만 준다

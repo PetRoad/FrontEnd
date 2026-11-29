@@ -14,12 +14,13 @@ export class ApiError extends Error {
   }
 }
 
-// 서버가 준 메시지 / 요청이 나가지 못했으면 연결 안내(expo/fetch는 "fetch failed: …", RN fetch는 TypeError) / 그 밖은 앱 버그라 로그로 남긴다
+// 요청이 서버에 닿지 못했다(expo/fetch는 "fetch failed: …", RN fetch는 TypeError)
+export const isOffline = (e: unknown) => e instanceof TypeError || (e instanceof Error && e.message.startsWith("fetch failed"));
+
+// 서버가 준 메시지 / 요청이 나가지 못했으면 연결 안내 / 그 밖은 앱 버그라 로그로 남긴다
 export function errorMessage(e: unknown) {
   if (e instanceof ApiError) return e.message;
-  if (e instanceof TypeError || (e instanceof Error && e.message.startsWith("fetch failed"))) {
-    return "인터넷 연결을 확인하고 다시 시도해주세요.";
-  }
+  if (isOffline(e)) return "인터넷 연결을 확인하고 다시 시도해주세요.";
   console.error(e);
   return "잠시 후 다시 시도해주세요.";
 }
