@@ -7,6 +7,7 @@ import {
   Page,
   Plate,
   Section,
+  Sending,
   Stat,
   T,
 } from '@/components/common/ui';
@@ -15,11 +16,13 @@ import { radius, space } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { errorMessage } from '@/services/api';
 import { useCourse } from '@/services/course';
-import { saveWalk } from '@/services/walk';
+import { submit } from '@/services/outbox';
 import { useWalkStore } from '@/stores/walkStore';
+import type { Walk } from '@/types/walk';
 import { confirm } from '@/utils/confirm';
 import { follow } from '@/utils/follow';
 import { clock, distanceParts, dotDate } from '@/utils/format';
+import { toast } from '@/utils/toast';
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { Alert, StyleSheet, View } from 'react-native';
@@ -27,12 +30,14 @@ import { Alert, StyleSheet, View } from 'react-native';
 export default function WalkResultScreen() {
   const c = useTheme();
   const walk = useWalkStore((s) => s.current);
+  // 오프라인이어도 저장된 것처럼 산책일지로 넘어간다. 목록에 "저장 중"으로 보이다가 연결되면 보낸다(outbox)
   const saving = useMutation({
-    mutationFn: saveWalk,
-    onSuccess: () => {
+    mutationFn: (w: Walk) => submit(w),
+    onSuccess: (done) => {
       useWalkStore.getState().discard();
       router.dismissAll();
       router.push('/my/walks');
+      if (!done) toast('연결되면 자동으로 저장돼요');
     },
     onError: (e) => Alert.alert('기록을 저장하지 못했어요.', errorMessage(e)),
   });
@@ -154,6 +159,7 @@ export default function WalkResultScreen() {
         )}
         <Btn tone="plain" title="기록 버리기" onPress={discard} disabled={saving.isPending} />
       </BottomBar>
+      <Sending label={saving.isPending ? '기록을 저장하고 있어요' : undefined} />
     </View>
   );
 }

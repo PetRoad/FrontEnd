@@ -123,7 +123,7 @@ export async function deleteCourse(id: string) {
   await refresh();
 }
 
-type NewCourse = { name: string; cover?: string; tags: string[]; difficulty: Difficulty };
+export type NewCourse ={ name: string; cover?: string; tags: string[]; difficulty: Difficulty };
 
 // 오늘 걸은 길을 코스로 올린다. 견종과 나이는 서버가 내 반려견 프로필에서 채운다
 export async function createCourse(walk: Walk, c: NewCourse) {
